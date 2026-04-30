@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>자원봉사 활동일지</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #1B4FD8;
+    --bg: #F0F4FF;
+    --card: #FFFFFF;
+    --text: #0D1B3E;
+    --text-muted: #6B7A99;
+    --border: #D0DCFF;
+    --success: #00C47A;
+    --error: #FF3B5C;
+    --accent: #FF5722;
+    --shadow: 0 4px 24px rgba(27,79,216,0.10);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 60px;
+  }
+
+  /* ─── HEADER ─── */
+  .header {
+    background: var(--primary); color: white;
+    padding: 20px 20px 28px;
+    position: relative; overflow: hidden;
+  }
+  .header::before {
+    content:''; position:absolute; top:-40px; right:-40px;
+    width:160px; height:160px; background:rgba(255,255,255,0.07); border-radius:50%;
+  }
+  .header::after {
+    content:''; position:absolute; bottom:-60px; left:30%;
+    width:200px; height:200px; background:rgba(255,255,255,0.05); border-radius:50%;
+  }
+  .header-badge {
+    display:inline-block; background:rgba(255,255,255,0.18);
+    border:1px solid rgba(255,255,255,0.3); border-radius:20px;
+    padding:4px 12px; font-size:11px; font-weight:500;
+    letter-spacing:0.08em; margin-bottom:10px;
+  }
+  .header h1 { font-size:22px; font-weight:900; letter-spacing:-0.03em; line-height:1.2; position:relative; z-index:1; }
+  .header p  { margin-top:6px; font-size:12px; color:rgba(255,255,255,0.7); position:relative; z-index:1; }
+  .progress-bar { height:3px; background:rgba(255,255,255,0.2); }
+  .progress-fill { height:100%; background:#FFD600; width:0%; transition:width 0.4s ease; }
+
+  /* ─── LAYOUT ─── */
+  .form-container { padding:20px 16px; max-width:520px; margin:0 auto; }
+  .section {
+    background:var(--card); border-radius:var(--radius);
+    box-shadow:var(--shadow); margin-bottom:16px; overflow:hidden;
+    border:1px solid rgba(27,79,216,0.07);
+  }
+  .section-header {
+    display:flex; align-items:center; gap:10px;
+    padding:16px 18px 12px; border-bottom:1px solid var(--border);
+  }
+  .section-icon {
+    width:32px; height:32px; background:var(--bg); border-radius:8px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:16px; flex-shrink:0;
+  }
+  .section-title { font-size:13px; font-weight:700; letter-spacing:0.02em; color:var(--primary); flex:1; }
+  .section-body  { padding:14px 18px 18px; }
+  .field { margin-bottom:14px; }
+  .field:last-child { margin-bottom:0; }
+  label {
+    display:block; font-size:11.5px; font-weight:600; color:var(--text-muted);
+    margin-bottom:6px; letter-spacing:0.04em; text-transform:uppercase;
+  }
+  label .req { color:var(--accent); margin-left:3px; }
+  input[type="text"],input[type="date"],input[type="time"],input[type="tel"],select,textarea {
+    width:100%; background:var(--bg); border:1.5px solid var(--border);
+    border-radius:var(--radius-sm); padding:12px 14px;
+    font-family:'Noto Sans KR',sans-serif; font-size:15px; color:var(--text);
+    outline:none; transition:border-color 0.2s,box-shadow 0.2s;
+    -webkit-appearance:none; appearance:none;
+  }
+  input:focus,select:focus,textarea:focus {
+    border-color:var(--primary); box-shadow:0 0 0 3px rgba(27,79,216,0.12); background:white;
+  }
+  input::placeholder,textarea::placeholder { color:#B0BBCE; }
+  textarea { resize:none; min-height:80px; line-height:1.6; }
+  .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  select {
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236B7A99' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 14px center; padding-right:36px;
+  }
+
+  /* ─── TOGGLES ─── */
+  .toggle-group { display:flex; gap:8px; }
+  .toggle-btn {
+    flex:1; padding:12px; border:1.5px solid var(--border);
+    border-radius:var(--radius-sm); background:var(--bg);
+    font-family:'Noto Sans KR',sans-serif; font-size:14px; font-weight:600;
+    color:var(--text-muted); cursor:pointer; text-align:center; transition:all 0.2s;
+  }
+  .toggle-btn.active { border-color:var(--primary); background:var(--primary); color:white; }
+  .radio-group { display:flex; gap:8px; }
+  .radio-btn {
+    flex:1; padding:12px; border:1.5px solid var(--border);
+    border-radius:var(--radius-sm); background:var(--bg);
+    font-family:'Noto Sans KR',sans-serif; font-size:13px; font-weight:700;
+    color:var(--text-muted); cursor:pointer; text-align:center; transition:all 0.2s; letter-spacing:0.05em;
+  }
+  .radio-btn.act-1365 { border-color:#1B4FD8; background:#1B4FD8; color:white; }
+  .radio-btn.act-vms  { border-color:#FF5722; background:#FF5722; color:white; }
+
+  /* ─── SERIAL ─── */
+  .serial-display {
+    display:flex; align-items:center; gap:10px;
+    background:var(--bg); border:1.5px solid var(--border);
+    border-radius:var(--radius-sm); padding:12px 14px;
+  }
+  .serial-num { font-family:'DM Mono',monospace; font-size:22px; font-weight:500; color:var(--primary); letter-spacing:0.1em; }
+  .serial-label { font-size:11px; color:var(--text-muted); }
+
+  /* ─── SIGNATURE PAD ─── */
+  .sig-container {
+    position:relative; border:1.5px solid var(--border);
+    border-radius:var(--radius-sm); background:white; overflow:hidden;
+  }
+  .sig-label-float {
+    position:absolute; top:8px; left:12px;
+    font-size:10px; color:var(--text-muted); font-weight:600;
+    letter-spacing:0.08em; text-transform:uppercase; pointer-events:none;
+  }
+  canvas.sig-canvas { display:block; width:100%; height:130px; cursor:crosshair; touch-action:none; }
+  .sig-clear-btn {
+    position:absolute; top:6px; right:8px;
+    background:rgba(255,59,92,0.10); border:none; border-radius:6px;
+    padding:4px 10px; font-size:11px; font-weight:600; color:var(--error);
+    cursor:pointer; font-family:'Noto Sans KR',sans-serif;
+  }
+  .sig-line { position:absolute; bottom:28px; left:20px; right:20px; height:1px; background:var(--border); pointer-events:none; }
+  .sig-hint { text-align:center; font-size:11px; color:var(--text-muted); padding:6px 0; background:var(--bg); border-top:1px solid var(--border); }
+
+  /* ─── MANAGER CARDS ─── */
+  .manager-list { display:flex; flex-direction:column; gap:8px; margin-bottom:12px; }
+  .manager-card {
+    display:flex; align-items:center; gap:12px;
+    padding:10px 12px; background:var(--bg);
+    border:2px solid var(--border); border-radius:var(--radius-sm);
+    cursor:pointer; transition:all 0.2s; position:relative;
+  }
+  .manager-card.selected { border-color:var(--primary); background:rgba(27,79,216,0.05); }
+  .manager-card.selected .mc-check { background:var(--primary); border-color:var(--primary); color:white; }
+  .mc-check {
+    width:22px; height:22px; border-radius:50%; border:2px solid var(--border);
+    background:white; display:flex; align-items:center; justify-content:center;
+    font-size:12px; flex-shrink:0; transition:all 0.2s; font-weight:700; color:transparent;
+  }
+  .manager-sig-preview {
+    width:72px; height:44px; border-radius:6px;
+    background:white; border:1px solid var(--border); overflow:hidden;
+    flex-shrink:0; display:flex; align-items:center; justify-content:center;
+  }
+  .manager-sig-preview img { width:100%; height:100%; object-fit:contain; }
+  .no-sig-text { font-size:10px; color:#B0BBCE; }
+  .manager-info { flex:1; min-width:0; }
+  .manager-name { font-size:14px; font-weight:700; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .manager-role { font-size:11px; color:var(--text-muted); margin-top:2px; }
+  .manager-del {
+    width:28px; height:28px; background:rgba(255,59,92,0.08); border:none;
+    border-radius:6px; color:var(--error); font-size:14px; cursor:pointer;
+    flex-shrink:0; display:flex; align-items:center; justify-content:center;
+  }
+  .manager-empty {
+    text-align:center; padding:24px 16px; color:var(--text-muted); font-size:13px;
+    background:var(--bg); border-radius:var(--radius-sm);
+    border:1.5px dashed var(--border); line-height:1.8;
+  }
+  .add-manager-btn {
+    width:100%; padding:11px; background:transparent;
+    border:1.5px dashed var(--primary); border-radius:var(--radius-sm);
+    color:var(--primary); font-family:'Noto Sans KR',sans-serif;
+    font-size:13px; font-weight:700; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; gap:6px;
+    transition:background 0.2s;
+  }
+  .add-manager-btn:active { background:rgba(27,79,216,0.07); }
+
+  /* ─── MANAGER CONFIRM BOX (form 내) ─── */
+  .mgr-box {
+    border:1.5px solid var(--border); border-radius:var(--radius-sm);
+    overflow:hidden; cursor:pointer;
+  }
+  .mgr-box-empty {
+    display:flex; align-items:center; gap:12px;
+    padding:14px 16px; background:#FFF8F0;
+  }
+  .mgr-box-empty-icon { font-size:26px; flex-shrink:0; }
+  .mgr-box-empty-text { font-size:13px; font-weight:700; color:var(--accent); }
+  .mgr-box-empty-sub  { font-size:11px; color:var(--text-muted); margin-top:2px; }
+  .mgr-box-selected {
+    display:none; align-items:center; gap:12px;
+    padding:12px 14px; background:white;
+  }
+  .mgr-box-sig {
+    width:90px; height:50px; background:var(--bg); border-radius:6px;
+    border:1px solid var(--border); overflow:hidden; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .mgr-box-sig img { width:100%; height:100%; object-fit:contain; }
+  .mgr-box-info { flex:1; }
+  .mgr-box-name { font-size:15px; font-weight:700; }
+  .mgr-box-role { font-size:11px; color:var(--text-muted); margin-top:2px; }
+  .mgr-box-change {
+    padding:6px 12px; background:var(--bg); border:1px solid var(--border);
+    border-radius:6px; font-size:11px; font-weight:600; color:var(--text-muted);
+    cursor:pointer; font-family:'Noto Sans KR',sans-serif;
+  }
+
+  /* ─── CHECKBOX ─── */
+  .check-row {
+    display:flex; align-items:center; gap:10px; padding:12px;
+    background:var(--bg); border-radius:var(--radius-sm);
+    border:1.5px solid var(--border); cursor:pointer; transition:border-color 0.2s;
+  }
+  .check-row.checked { border-color:var(--success); background:rgba(0,196,122,0.05); }
+  .check-box {
+    width:22px; height:22px; border-radius:6px; border:2px solid var(--border);
+    background:white; display:flex; align-items:center; justify-content:center;
+    flex-shrink:0; transition:all 0.2s; font-size:13px;
+  }
+  .check-text { font-size:13px; font-weight:500; }
+
+  /* ─── SUBMIT ─── */
+  .submit-btn {
+    width:100%; padding:18px; background:var(--primary); border:none;
+    border-radius:var(--radius); color:white;
+    font-family:'Noto Sans KR',sans-serif; font-size:16px; font-weight:700;
+    cursor:pointer; transition:transform 0.1s; letter-spacing:-0.01em;
+    box-shadow:0 8px 24px rgba(27,79,216,0.35);
+  }
+  .submit-btn:active { transform:scale(0.98); }
+  .submit-btn:disabled { background:#B0BBCE; box-shadow:none; cursor:not-allowed; }
+  .submit-btn .btn-sub { display:block; font-size:11px; font-weight:400; opacity:0.8; margin-top:2px; }
+
+  /* ─── DATE HELPER ─── */
+  .date-helper { display:flex; gap:6px; margin-top:6px; }
+  .date-quick { padding:5px 10px; background:var(--bg); border:1px solid var(--border); border-radius:6px; font-size:11px; font-weight:600; color:var(--primary); cursor:pointer; font-family:'Noto Sans KR',sans-serif; }
+
+  /* ─── TOAST ─── */
+  .toast {
+    position:fixed; bottom:30px; left:50%;
+    transform:translateX(-50%) translateY(80px);
+    background:var(--text); color:white;
+    padding:14px 24px; border-radius:40px; font-size:13px; font-weight:500;
+    z-index:9999; transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+    white-space:nowrap; box-shadow:0 8px 32px rgba(0,0,0,0.3);
+  }
+  .toast.show    { transform:translateX(-50%) translateY(0); }
+  .toast.success { background:var(--success); }
+  .toast.error   { background:var(--error); }
+
+  /* ─── LOADING ─── */
+  .loading-overlay {
+    position:fixed; inset:0; background:rgba(240,244,255,0.88);
+    display:none; flex-direction:column; align-items:center; justify-content:center; z-index:999; gap:16px;
+  }
+  .loading-overlay.show { display:flex; }
+  .spinner { width:44px; height:44px; border:3px solid var(--border); border-top-color:var(--primary); border-radius:50%; animation:spin 0.8s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .loading-text { font-size:14px; font-weight:600; color:var(--primary); }
+
+  /* ─── MODAL SHEET ─── */
+  .modal-overlay {
+    position:fixed; inset:0; background:rgba(13,27,62,0.55);
+    z-index:800; display:none; align-items:flex-end;
+  }
+  .modal-overlay.show { display:flex; }
+  .modal-sheet {
+    background:white; border-radius:24px 24px 0 0;
+    width:100%; max-width:520px; margin:0 auto;
+    max-height:92vh; overflow-y:auto;
+  }
+  .modal-handle { width:40px; height:4px; background:var(--border); border-radius:2px; margin:14px auto 0; }
+  .modal-inner  { padding:16px 20px 40px; }
+  .modal-title  { font-size:17px; font-weight:800; margin-bottom:4px; }
+  .modal-sub    { font-size:12px; color:var(--text-muted); margin-bottom:18px; }
+  .modal-btns   { display:flex; gap:8px; margin-top:18px; }
+  .mbtn {
+    flex:1; padding:14px; border:none; border-radius:var(--radius-sm);
+    font-family:'Noto Sans KR',sans-serif; font-size:14px; font-weight:700; cursor:pointer;
+  }
+  .mbtn-primary { background:var(--primary); color:white; }
+  .mbtn-ghost   { background:var(--bg); color:var(--text-muted); border:1.5px solid var(--border); }
+
+  /* ─── REG SIG PAD ─── */
+  .reg-sig-wrap { border:1.5px solid var(--border); border-radius:var(--radius-sm); overflow:hidden; }
+  .reg-sig-top  { display:flex; align-items:center; justify-content:space-between; padding:8px 12px; background:var(--bg); border-bottom:1px solid var(--border); }
+  .reg-sig-lbl  { font-size:11px; font-weight:700; color:var(--text-muted); letter-spacing:0.06em; }
+  .reg-sig-clr  { background:rgba(255,59,92,0.1); border:none; border-radius:6px; padding:4px 10px; font-size:11px; font-weight:600; color:var(--error); cursor:pointer; font-family:'Noto Sans KR',sans-serif; }
+  canvas.reg-canvas { display:block; width:100%; height:150px; cursor:crosshair; touch-action:none; background:white; }
+  .reg-sig-hint { text-align:center; font-size:11px; color:var(--text-muted); padding:7px; background:var(--bg); border-top:1px solid var(--border); }
+
+  /* ─── FAB ─── */
+  .settings-fab {
+    position:fixed; bottom:24px; right:20px;
+    width:48px; height:48px; background:white;
+    border:1.5px solid var(--border); border-radius:50%;
+    box-shadow:0 4px 16px rgba(27,79,216,0.15);
+    display:flex; align-items:center; justify-content:center;
+    font-size:20px; cursor:pointer; z-index:100;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-badge">VOLUNTEER LOG</div>
+  <h1>자원봉사 활동일지</h1>
+  <p>입력 내용은 구글 스프레드시트에 자동 저장됩니다</p>
+</div>
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+<div class="form-container">
+
+  <!-- ① 기본 정보 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon">📋</div>
+      <div class="section-title">기본 정보</div>
+    </div>
+    <div class="section-body">
+      <div class="field">
+        <label>연번</label>
+        <div class="serial-display">
+          <div>
+            <div class="serial-num" id="serialDisplay">—</div>
+            <div class="serial-label">자동 생성됩니다</div>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label>신규 여부 <span class="req">*</span></label>
+        <div class="toggle-group">
+          <button class="toggle-btn" data-val="신규" onclick="setToggle('isNew',this)">신규</button>
+          <button class="toggle-btn" data-val="기존" onclick="setToggle('isNew',this)">기존</button>
+        </div>
+        <input type="hidden" id="isNew">
+      </div>
+      <div class="field">
+        <label>활동 일자 <span class="req">*</span></label>
+        <input type="date" id="actDate">
+        <div class="date-helper"><button class="date-quick" onclick="setToday()">오늘</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ② 봉사자 정보 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon">👤</div>
+      <div class="section-title">봉사자 정보</div>
+    </div>
+    <div class="section-body">
+      <div class="field">
+        <label>성명 <span class="req">*</span></label>
+        <input type="text" id="name" placeholder="홍길동">
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>생년월일 <span class="req">*</span></label>
+          <input type="date" id="birthDate">
+        </div>
+        <div class="field">
+          <label>연락처 뒤 4자리 <span class="req">*</span></label>
+          <input type="tel" id="phone4" placeholder="1234" maxlength="4" pattern="[0-9]{4}">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ③ 활동 정보 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon">⏱️</div>
+      <div class="section-title">활동 정보</div>
+    </div>
+    <div class="section-body">
+      <div class="grid-2">
+        <div class="field">
+          <label>활동 시간 <span class="req">*</span></label>
+          <input type="time" id="actTime">
+        </div>
+        <div class="field">
+          <label>인증 시간 <span class="req">*</span></label>
+          <input type="time" id="certTime">
+        </div>
+      </div>
+      <div class="field">
+        <label>활동 내역 <span class="req">*</span></label>
+        <textarea id="actDetail" placeholder="활동 내용을 상세히 입력해 주세요&#10;(예: 노인복지관 급식 봉사 및 청소)"></textarea>
+      </div>
+      <div class="field">
+        <label>인증 채널 <span class="req">*</span></label>
+        <div class="radio-group">
+          <button class="radio-btn" data-val="1365" onclick="setChannel(this)">1365</button>
+          <button class="radio-btn" data-val="VMS"  onclick="setChannel(this)">VMS</button>
+        </div>
+        <input type="hidden" id="certChannel">
+      </div>
+      <div class="field">
+        <label>활동 팀</label>
+        <input type="text" id="actTeam" placeholder="소속 팀명">
+      </div>
+    </div>
+  </div>
+
+  <!-- ④ 봉사자 서명 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon">✍️</div>
+      <div class="section-title">봉사자 서명</div>
+    </div>
+    <div class="section-body">
+      <div class="field">
+        <label>서명 <span class="req">*</span></label>
+        <div class="sig-container">
+          <span class="sig-label-float">서명란</span>
+          <button class="sig-clear-btn" onclick="clearVolSig()">지우기</button>
+          <canvas class="sig-canvas" id="sigPad"></canvas>
+          <div class="sig-line"></div>
+          <div class="sig-hint">이 위에 손가락으로 서명하세요</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ⑤ 담당자 확인 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon">🖊️</div>
+      <div class="section-title">담당자 확인 서명</div>
+    </div>
+    <div class="section-body">
+      <div class="field">
+        <label>담당자 선택</label>
+        <!-- 선택 전 -->
+        <div class="mgr-box" id="mgrBox" onclick="openSelectModal()">
+          <div class="mgr-box-empty" id="mgrEmpty">
+            <div class="mgr-box-empty-icon">👆</div>
+            <div>
+              <div class="mgr-box-empty-text">담당자를 선택하세요</div>
+              <div class="mgr-box-empty-sub">터치하여 등록된 담당자 서명 선택</div>
+            </div>
+          </div>
+          <!-- 선택 후 -->
+          <div class="mgr-box-selected" id="mgrSelected">
+            <div class="mgr-box-sig"><img id="mgrSelImg" src="" alt="서명"></div>
+            <div class="mgr-box-info">
+              <div class="mgr-box-name" id="mgrSelName">—</div>
+              <div class="mgr-box-role" id="mgrSelRole">—</div>
+            </div>
+            <button class="mgr-box-change" onclick="event.stopPropagation();openSelectModal()">변경</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ⑥ 확인 사항 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon">✅</div>
+      <div class="section-title">확인 사항</div>
+    </div>
+    <div class="section-body">
+      <div class="check-row" id="chkRow" onclick="toggleCheck()">
+        <div class="check-box" id="chkBox"><span style="display:none;color:white">✓</span></div>
+        <div class="check-text">봉사실적 입력 확인</div>
+        <input type="hidden" id="chkVal" value="false">
+      </div>
+    </div>
+  </div>
+
+  <button class="submit-btn" id="submitBtn" onclick="submitForm()">
+    📤 활동일지 제출하기
+    <span class="btn-sub">구글 스프레드시트에 자동 저장됩니다</span>
+  </button>
+</div><!-- /form-container -->
+
+
+<!-- ══════════════════════════════════════
+     담당자 선택 모달
+══════════════════════════════════════ -->
+<div class="modal-overlay" id="selectModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-inner">
+      <div class="modal-title">담당자 서명 선택</div>
+      <div class="modal-sub">등록된 담당자를 선택하거나 새로 등록하세요</div>
+      <div class="manager-list" id="mgrListEl"></div>
+      <button class="add-manager-btn" onclick="openRegModal()">＋ 새 담당자 등록</button>
+      <div class="modal-btns">
+        <button class="mbtn mbtn-ghost"   onclick="closeSelectModal()">취소</button>
+        <button class="mbtn mbtn-primary" onclick="confirmSelect()">선택 완료</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     담당자 등록 모달
+══════════════════════════════════════ -->
+<div class="modal-overlay" id="regModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-inner">
+      <div class="modal-title">담당자 등록</div>
+      <div class="modal-sub">이름과 서명을 등록하면 이후 선택해서 바로 사용할 수 있습니다</div>
+      <div class="field">
+        <label>담당자 이름 <span class="req">*</span></label>
+        <input type="text" id="regName" placeholder="홍길동">
+      </div>
+      <div class="field">
+        <label>직책 / 역할 (선택)</label>
+        <input type="text" id="regRole" placeholder="예: 봉사팀장, 사회복지사">
+      </div>
+      <div class="field">
+        <label>서명 <span class="req">*</span></label>
+        <div class="reg-sig-wrap">
+          <div class="reg-sig-top">
+            <span class="reg-sig-lbl">서명란</span>
+            <button class="reg-sig-clr" onclick="clearRegSig()">지우기</button>
+          </div>
+          <canvas class="reg-canvas" id="regSigPad"></canvas>
+          <div class="reg-sig-hint">손가락으로 서명하세요</div>
+        </div>
+      </div>
+      <div class="modal-btns">
+        <button class="mbtn mbtn-ghost"   onclick="closeRegModal()">취소</button>
+        <button class="mbtn mbtn-primary" onclick="saveManager()">저장</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     설정 모달
+══════════════════════════════════════ -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-inner">
+      <div class="modal-title">⚙️ Google Sheets 연동 설정</div>
+      <div class="modal-sub">Google Apps Script 배포 URL을 입력하세요</div>
+      <div class="field">
+        <label>Apps Script 배포 URL</label>
+        <input type="text" id="scriptUrl" placeholder="https://script.google.com/macros/s/..." style="font-size:12px">
+      </div>
+      <div class="field">
+        <label>단체 / 기관명 (선택)</label>
+        <input type="text" id="orgName" placeholder="예: ○○복지관">
+      </div>
+      <div class="modal-btns">
+        <button class="mbtn mbtn-ghost"   onclick="document.getElementById('settingsModal').classList.remove('show')">닫기</button>
+        <button class="mbtn mbtn-primary" onclick="saveSettings()">저장</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="settings-fab" onclick="document.getElementById('settingsModal').classList.add('show')">⚙️</div>
+<div class="loading-overlay" id="loadingOverlay"><div class="spinner"></div><div class="loading-text">저장 중...</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════
+let volSigHasData  = false;   // 봉사자 서명 여부
+let regSigHasData  = false;   // 등록 서명 여부
+let managers       = [];      // 담당자 목록
+let selectedMgrId  = null;    // 최종 선택된 담당자
+let tempMgrId      = null;    // 모달 내 임시 선택
+
+// ════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════
+window.addEventListener('load', () => {
+  setToday();
+  initSigPad('sigPad', () => { volSigHasData = true; updateProgress(); });
+  updateSerial();
+  updateProgress();
+  loadSettings();
+  managers = loadManagerData();
+  renderMgrConfirm();
+});
+
+// ════════════════════════════════════════
+// SETTINGS
+// ════════════════════════════════════════
+function loadSettings() {
+  document.getElementById('scriptUrl').value = ls('scriptUrl') || '';
+  document.getElementById('orgName').value   = ls('orgName')   || '';
+}
+function saveSettings() {
+  lsSet('scriptUrl', document.getElementById('scriptUrl').value.trim());
+  lsSet('orgName',   document.getElementById('orgName').value.trim());
+  document.getElementById('settingsModal').classList.remove('show');
+  toast('설정이 저장되었습니다 ✅', 'success');
+}
+
+// ════════════════════════════════════════
+// MANAGER DATA
+// ════════════════════════════════════════
+function loadManagerData() {
+  try { return JSON.parse(localStorage.getItem('managers') || '[]'); } catch { return []; }
+}
+function saveMgrData() { localStorage.setItem('managers', JSON.stringify(managers)); }
+function uid() { return 'mgr_' + Date.now() + '_' + Math.random().toString(36).slice(2,5); }
+
+// ════════════════════════════════════════
+// SELECT MODAL
+// ════════════════════════════════════════
+function openSelectModal() {
+  managers = loadManagerData();
+  tempMgrId = selectedMgrId;
+  renderMgrList();
+  document.getElementById('selectModal').classList.add('show');
+}
+function closeSelectModal() { document.getElementById('selectModal').classList.remove('show'); }
+
+function confirmSelect() {
+  selectedMgrId = tempMgrId;
+  renderMgrConfirm();
+  closeSelectModal();
+}
+
+function renderMgrList() {
+  const el = document.getElementById('mgrListEl');
+  if (!managers.length) {
+    el.innerHTML = `<div class="manager-empty">🖊️<br>등록된 담당자가 없습니다<br>아래 버튼으로 등록해 주세요</div>`;
+    return;
+  }
+  el.innerHTML = managers.map(m => `
+    <div class="manager-card ${tempMgrId===m.id?'selected':''}" id="mc_${m.id}" onclick="pickMgr('${m.id}')">
+      <div class="mc-check">✓</div>
+      <div class="manager-sig-preview">
+        ${m.sig ? `<img src="${m.sig}" alt="서명">` : `<div class="no-sig-text">서명없음</div>`}
+      </div>
+      <div class="manager-info">
+        <div class="manager-name">${esc(m.name)}</div>
+        <div class="manager-role">${esc(m.role||'직책 미입력')}</div>
+      </div>
+      <button class="manager-del" onclick="event.stopPropagation();deleteMgr('${m.id}')">🗑</button>
+    </div>`).join('');
+}
+
+function pickMgr(id) {
+  tempMgrId = (tempMgrId === id) ? null : id;
+  document.querySelectorAll('#mgrListEl .manager-card').forEach(c => {
+    c.classList.toggle('selected', c.id === 'mc_' + tempMgrId);
+  });
+}
+
+function deleteMgr(id) {
+  if (!confirm('이 담당자를 삭제하시겠습니까?')) return;
+  managers = managers.filter(m => m.id !== id);
+  saveMgrData();
+  if (selectedMgrId === id) { selectedMgrId = null; renderMgrConfirm(); }
+  if (tempMgrId     === id)   tempMgrId = null;
+  renderMgrList();
+  toast('담당자가 삭제되었습니다');
+}
+
+// ════════════════════════════════════════
+// REGISTER MODAL
+// ════════════════════════════════════════
+function openRegModal() {
+  document.getElementById('regName').value = '';
+  document.getElementById('regRole').value = '';
+  regSigHasData = false;
+  document.getElementById('regModal').classList.add('show');
+  setTimeout(() => {
+    initSigPad('regSigPad', () => { regSigHasData = true; });
+    clearRegSig();
+  }, 60);
+}
+function closeRegModal() { document.getElementById('regModal').classList.remove('show'); }
+
+function clearRegSig() {
+  const c = document.getElementById('regSigPad');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0,0,c.width,c.height);
+  regSigHasData = false;
+}
+
+function saveManager() {
+  const name = document.getElementById('regName').value.trim();
+  const role = document.getElementById('regRole').value.trim();
+  if (!name)         { toast('⚠️ 담당자 이름을 입력해 주세요','error'); return; }
+  if (!regSigHasData){ toast('⚠️ 서명을 입력해 주세요','error'); return; }
+  const sig = document.getElementById('regSigPad').toDataURL('image/png');
+  const m = { id: uid(), name, role, sig };
+  managers.push(m);
+  saveMgrData();
+  tempMgrId = m.id;           // 방금 등록한 담당자 자동 선택
+  closeRegModal();
+  renderMgrList();
+  toast(`${name} 담당자가 등록되었습니다 ✅`, 'success');
+}
+
+// ════════════════════════════════════════
+// MANAGER CONFIRM BOX (폼 내)
+// ════════════════════════════════════════
+function renderMgrConfirm() {
+  const empty = document.getElementById('mgrEmpty');
+  const sel   = document.getElementById('mgrSelected');
+  if (!selectedMgrId) { empty.style.display='flex'; sel.style.display='none'; return; }
+  const m = managers.find(x => x.id === selectedMgrId);
+  if (!m) { selectedMgrId=null; empty.style.display='flex'; sel.style.display='none'; return; }
+  empty.style.display = 'none';
+  sel.style.display   = 'flex';
+  document.getElementById('mgrSelImg').src  = m.sig || '';
+  document.getElementById('mgrSelName').textContent = m.name;
+  document.getElementById('mgrSelRole').textContent = m.role || '직책 미입력';
+}
+
+// ════════════════════════════════════════
+// SIGNATURE PAD (범용 초기화)
+// ════════════════════════════════════════
+function initSigPad(id, onDraw) {
+  const c = document.getElementById(id);
+  if (!c) return;
+  // 기존 이벤트 제거 위해 cloneNode 대신 플래그 사용
+  if (c._sigInited) {
+    c.removeEventListener('mousedown',  c._sigStart);
+    c.removeEventListener('mousemove',  c._sigMove);
+    c.removeEventListener('mouseup',    c._sigEnd);
+    c.removeEventListener('mouseleave', c._sigEnd);
+    c.removeEventListener('touchstart', c._sigStart);
+    c.removeEventListener('touchmove',  c._sigMove);
+    c.removeEventListener('touchend',   c._sigEnd);
+  }
+  const ratio = Math.max(window.devicePixelRatio || 1, 1);
+  const rect  = c.getBoundingClientRect();
+  c.width  = (rect.width  || 300) * ratio;
+  c.height = (rect.height || 150) * ratio;
+  const ctx = c.getContext('2d');
+  ctx.scale(ratio, ratio);
+  ctx.strokeStyle = '#0D1B3E';
+  ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  let drawing = false;
+  function pos(e) {
+    const r = c.getBoundingClientRect();
+    return e.touches
+      ? { x: e.touches[0].clientX - r.left, y: e.touches[0].clientY - r.top }
+      : { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+  c._sigStart = e => { e.preventDefault(); drawing=true; const p=pos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); if(onDraw) onDraw(); };
+  c._sigMove  = e => { e.preventDefault(); if(!drawing) return; const p=pos(e); ctx.lineTo(p.x,p.y); ctx.stroke(); };
+  c._sigEnd   = e => { e.preventDefault(); drawing=false; };
+  c.addEventListener('mousedown',  c._sigStart);
+  c.addEventListener('mousemove',  c._sigMove);
+  c.addEventListener('mouseup',    c._sigEnd);
+  c.addEventListener('mouseleave', c._sigEnd);
+  c.addEventListener('touchstart', c._sigStart, { passive:false });
+  c.addEventListener('touchmove',  c._sigMove,  { passive:false });
+  c.addEventListener('touchend',   c._sigEnd);
+  c._sigInited = true;
+}
+
+function clearVolSig() {
+  const c = document.getElementById('sigPad');
+  c.getContext('2d').clearRect(0,0,c.width,c.height);
+  volSigHasData = false;
+  updateProgress();
+}
+
+// ════════════════════════════════════════
+// FORM HELPERS
+// ════════════════════════════════════════
+function setToday() {
+  const d = new Date();
+  document.getElementById('actDate').value =
+    `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+}
+function pad(n) { return String(n).padStart(2,'0'); }
+
+function setToggle(fid, btn) {
+  btn.closest('.toggle-group').querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(fid).value = btn.dataset.val;
+  updateProgress();
+}
+function setChannel(btn) {
+  btn.closest('.radio-group').querySelectorAll('.radio-btn').forEach(b => b.classList.remove('act-1365','act-vms'));
+  btn.classList.add(btn.dataset.val==='1365' ? 'act-1365' : 'act-vms');
+  document.getElementById('certChannel').value = btn.dataset.val;
+  updateProgress();
+}
+function toggleCheck() {
+  const box = document.getElementById('chkBox');
+  const row = document.getElementById('chkRow');
+  const sp  = box.querySelector('span');
+  const on  = document.getElementById('chkVal').value === 'true';
+  if (!on) {
+    box.style.cssText = 'background:var(--success);border-color:var(--success)';
+    sp.style.display = 'block'; row.classList.add('checked');
+    document.getElementById('chkVal').value = 'true';
+  } else {
+    box.style.cssText = 'background:white;border-color:var(--border)';
+    sp.style.display = 'none'; row.classList.remove('checked');
+    document.getElementById('chkVal').value = 'false';
+  }
+}
+function updateSerial() {
+  const d = new Date();
+  const pfx = `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`;
+  const seq = (parseInt(ls('seq_'+pfx)||'0') + 1);
+  document.getElementById('serialDisplay').textContent = `${pfx}-${String(seq).padStart(3,'0')}`;
+}
+function updateProgress() {
+  const vals = [
+    document.getElementById('isNew').value,
+    document.getElementById('actDate').value,
+    document.getElementById('name').value,
+    document.getElementById('birthDate').value,
+    document.getElementById('phone4').value,
+    document.getElementById('actTime').value,
+    document.getElementById('certTime').value,
+    document.getElementById('actDetail').value,
+    document.getElementById('certChannel').value,
+    volSigHasData ? 'y' : '',
+  ];
+  const pct = Math.round(vals.filter(v=>v&&v.trim()).length / vals.length * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+document.querySelectorAll('input,textarea').forEach(el => {
+  el.addEventListener('input', updateProgress);
+  el.addEventListener('change', updateProgress);
+});
+
+// ════════════════════════════════════════
+// SUBMIT
+// ════════════════════════════════════════
+function validate() {
+  const req = [
+    ['isNew','신규 여부'],['actDate','활동 일자'],['name','성명'],
+    ['birthDate','생년월일'],['phone4','연락처 뒤 4자리'],
+    ['actTime','활동 시간'],['certTime','인증 시간'],
+    ['actDetail','활동 내역'],['certChannel','인증 채널'],
+  ];
+  for (const [id,lbl] of req) {
+    if (!document.getElementById(id).value.trim()) {
+      toast(`⚠️ ${lbl}을(를) 입력해 주세요`, 'error'); return false;
+    }
+  }
+  if (!volSigHasData) { toast('⚠️ 봉사자 서명이 필요합니다','error'); return false; }
+  return true;
+}
+
+async function submitForm() {
+  if (!validate()) return;
+  const url = ls('scriptUrl') || '';
+  if (!url) { toast('⚙️ 먼저 Apps Script URL을 설정해 주세요','error'); document.getElementById('settingsModal').classList.add('show'); return; }
+
+  const d   = new Date();
+  const pfx = `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`;
+  const seq = parseInt(ls('seq_'+pfx)||'0') + 1;
+  const serial = `${pfx}-${String(seq).padStart(3,'0')}`;
+  const mgr = selectedMgrId ? managers.find(m=>m.id===selectedMgrId) : null;
+
+  const payload = {
+    serial,
+    isNew:       document.getElementById('isNew').value,
+    actDate:     document.getElementById('actDate').value,
+    name:        document.getElementById('name').value,
+    birthDate:   document.getElementById('birthDate').value,
+    phone4:      document.getElementById('phone4').value,
+    actTime:     document.getElementById('actTime').value,
+    certTime:    document.getElementById('certTime').value,
+    actDetail:   document.getElementById('actDetail').value,
+    certChannel: document.getElementById('certChannel').value,
+    actTeam:     document.getElementById('actTeam').value,
+    managerName: mgr ? mgr.name : '',
+    managerSig:  mgr ? mgr.sig  : '',
+    inputConfirm: document.getElementById('chkVal').value==='true' ? '확인' : '미확인',
+    signature:   document.getElementById('sigPad').toDataURL('image/png'),
+    submittedAt: new Date().toISOString(),
+  };
+
+  document.getElementById('loadingOverlay').classList.add('show');
+  document.getElementById('submitBtn').disabled = true;
+  try {
+    await fetch(url, { method:'POST', mode:'no-cors', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+    lsSet('seq_'+pfx, seq.toString());
+    toast('✅ 활동일지가 저장되었습니다!','success');
+    setTimeout(resetForm, 1800);
+  } catch(e) {
+    console.error(e);
+    toast('❌ 저장 실패. URL을 확인해 주세요.','error');
+  } finally {
+    document.getElementById('loadingOverlay').classList.remove('show');
+    document.getElementById('submitBtn').disabled = false;
+  }
+}
+
+function resetForm() {
+  ['isNew','certChannel'].forEach(id => document.getElementById(id).value='');
+  document.querySelectorAll('.toggle-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.radio-btn').forEach(b=>b.classList.remove('act-1365','act-vms'));
+  setToday();
+  ['name','birthDate','phone4','actTime','certTime','actDetail','actTeam'].forEach(id => document.getElementById(id).value='');
+  clearVolSig();
+  const box=document.getElementById('chkBox'); box.style.cssText='background:white;border-color:var(--border)'; box.querySelector('span').style.display='none';
+  document.getElementById('chkRow').classList.remove('checked'); document.getElementById('chkVal').value='false';
+  // 담당자 선택은 유지 (편의)
+  updateSerial(); updateProgress();
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+// ════════════════════════════════════════
+// UTILS
+// ════════════════════════════════════════
+function ls(k)      { return localStorage.getItem(k); }
+function lsSet(k,v) { localStorage.setItem(k,v); }
+function esc(s)     { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+let _toastTimer;
+function toast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = `toast ${type||''} show`;
+  clearTimeout(_toastTimer); _toastTimer = setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// 오버레이 클릭으로 닫기
+['settingsModal','selectModal','regModal'].forEach(id => {
+  document.getElementById(id).addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('show');
+  });
+});
+</script>
+</body>
+</html>
