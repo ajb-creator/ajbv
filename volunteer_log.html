@@ -314,6 +314,34 @@
     display:flex; align-items:center; justify-content:center;
     font-size:20px; cursor:pointer; z-index:100;
   }
+
+  /* ─── TIME RANGE ─── */
+  .time-range-wrap {
+    display:flex; align-items:center; gap:8px;
+  }
+  .time-range-wrap input[type='time'] {
+    flex:1; text-align:center; font-size:16px; font-weight:600; padding:12px 8px;
+  }
+  .time-range-sep {
+    font-size:18px; font-weight:700; color:var(--primary); flex-shrink:0;
+  }
+  .cert-time-display {
+    display:flex; align-items:center; gap:10px;
+    background:var(--bg); border:1.5px solid var(--border);
+    border-radius:var(--radius-sm); padding:12px 14px;
+    transition: all 0.3s;
+  }
+  .cert-time-display.has-value {
+    background: rgba(0,196,122,0.07);
+    border-color: var(--success);
+  }
+  .cert-time-icon { font-size:18px; flex-shrink:0; }
+  .cert-time-val {
+    font-size:14px; color:var(--text-muted); font-weight:500;
+  }
+  .cert-time-display.has-value .cert-time-val {
+    color:var(--success); font-size:17px; font-weight:700; letter-spacing:0.02em;
+  }
 </style>
 </head>
 <body>
@@ -391,15 +419,22 @@
       <div class="section-title">활동 정보</div>
     </div>
     <div class="section-body">
-      <div class="grid-2">
-        <div class="field">
-          <label>활동 시간 <span class="req">*</span></label>
-          <input type="time" id="actTime">
+      <div class="field">
+        <label>활동 시간 <span class="req">*</span></label>
+        <div class="time-range-wrap">
+          <input type="time" id="actTimeStart" onchange="calcCertTime()">
+          <span class="time-range-sep">~</span>
+          <input type="time" id="actTimeEnd" onchange="calcCertTime()">
         </div>
-        <div class="field">
-          <label>인증 시간 <span class="req">*</span></label>
-          <input type="time" id="certTime">
+        <input type="hidden" id="actTime">
+      </div>
+      <div class="field">
+        <label>인증 시간 (자동계산)</label>
+        <div class="cert-time-display" id="certTimeDisplay">
+          <span class="cert-time-icon">⏱️</span>
+          <span class="cert-time-val" id="certTimeVal">시작·종료 시간을 입력하면 자동계산됩니다</span>
         </div>
+        <input type="hidden" id="certTime">
       </div>
       <div class="field">
         <label>활동 내역 <span class="req">*</span></label>
@@ -574,7 +609,7 @@
   </div>
 </div>
 
-<div class="settings-fab" onclick="document.getElementById('settingsModal').classList.add('show')">⚙️</div>
+
 <div class="loading-overlay" id="loadingOverlay"><div class="spinner"></div><div class="loading-text">저장 중...</div></div>
 <div class="toast" id="toast"></div>
 
@@ -604,16 +639,11 @@ window.addEventListener('load', () => {
 // ════════════════════════════════════════
 // SETTINGS
 // ════════════════════════════════════════
-function loadSettings() {
-  document.getElementById('scriptUrl').value = ls('scriptUrl') || '';
-  document.getElementById('orgName').value   = ls('orgName')   || '';
-}
-function saveSettings() {
-  lsSet('scriptUrl', document.getElementById('scriptUrl').value.trim());
-  lsSet('orgName',   document.getElementById('orgName').value.trim());
-  document.getElementById('settingsModal').classList.remove('show');
-  toast('설정이 저장되었습니다 ✅', 'success');
-}
+// URL 고정
+const FIXED_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzhLmFkJOY0C8-6yIV_IXQdY40_D-6g4HZAz6bxhM4VBlXikXbNihY0WsoErRk9HoN5Sg/exec';
+
+function loadSettings() {}
+function saveSettings() {}
 
 // ════════════════════════════════════════
 // MANAGER DATA
@@ -833,7 +863,8 @@ function updateProgress() {
     document.getElementById('name').value,
     document.getElementById('birthDate').value,
     document.getElementById('phone4').value,
-    document.getElementById('actTime').value,
+    document.getElementById('actTimeStart').value,
+    document.getElementById('actTimeEnd').value,
     document.getElementById('certTime').value,
     document.getElementById('actDetail').value,
     document.getElementById('certChannel').value,
@@ -854,7 +885,7 @@ function validate() {
   const req = [
     ['isNew','신규 여부'],['actDate','활동 일자'],['name','성명'],
     ['birthDate','생년월일'],['phone4','연락처 뒤 4자리'],
-    ['actTime','활동 시간'],['certTime','인증 시간'],
+    ['actTimeStart','활동 시작 시간'],['actTimeEnd','활동 종료 시간'],
     ['actDetail','활동 내역'],['certChannel','인증 채널'],
   ];
   for (const [id,lbl] of req) {
@@ -868,8 +899,7 @@ function validate() {
 
 async function submitForm() {
   if (!validate()) return;
-  const url = ls('scriptUrl') || '';
-  if (!url) { toast('⚙️ 먼저 Apps Script URL을 설정해 주세요','error'); document.getElementById('settingsModal').classList.add('show'); return; }
+  const url = FIXED_SCRIPT_URL;
 
   const d   = new Date();
   const pfx = `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`;
@@ -917,7 +947,9 @@ function resetForm() {
   document.querySelectorAll('.toggle-btn').forEach(b=>b.classList.remove('active'));
   document.querySelectorAll('.radio-btn').forEach(b=>b.classList.remove('act-1365','act-vms'));
   setToday();
-  ['name','birthDate','phone4','actTime','certTime','actDetail','actTeam'].forEach(id => document.getElementById(id).value='');
+  ['name','birthDate','phone4','actTimeStart','actTimeEnd','actTime','certTime','actDetail','actTeam'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('certTimeDisplay').classList.remove('has-value');
+  document.getElementById('certTimeVal').textContent = '시작·종료 시간을 입력하면 자동계산됩니다';
   clearVolSig();
   const box=document.getElementById('chkBox'); box.style.cssText='background:white;border-color:var(--border)'; box.querySelector('span').style.display='none';
   document.getElementById('chkRow').classList.remove('checked'); document.getElementById('chkVal').value='false';
